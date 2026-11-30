@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Phone Screen Lock Using DFA — Interactive Simulation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="hero-header">
+      <div class="header-badge">THEORY OF COMPUTATION | WORKING MODEL</div>
+      <h1 class="hero-title">MOBILE PHONE SCREEN LOCK USING DFA</h1>
+      <p class="hero-subtitle">An Interactive Finite Automata Simulation</p>
+
+      <div class="header-actions">
+        <button id="toggle-step-mode-btn" class="btn btn-accent" type="button">
+          <span class="btn-icon">▶</span>
+          <span id="step-mode-btn-label">STEP-BY-STEP DFA EXECUTION</span>
+        </button>
+        <button id="header-reset-btn" class="btn btn-ghost" type="button">
+          ↺ Reset Automaton
+        </button>
+      </div>
+
+      <!-- Dynamic Password Setter -->
+      <div class="password-setter-bar">
+        <label for="custom-password-input" class="password-setter-label">
+          Set DFA Password (2–8 digits from 1–9, repeats allowed):
+        </label>
+        <div class="password-input-group">
+          <input
+            type="text"
+            id="custom-password-input"
+            class="password-input"
+            value="1258"
+            maxlength="16"
+            placeholder="e.g. 6969 or 1111"
+            autocomplete="off"
+          />
+          <button id="set-password-btn" class="btn btn-sm btn-primary" type="button">
+            Set Password
+          </button>
+          <button id="default-password-btn" class="btn btn-sm btn-ghost" type="button">
+            Default (1258)
+          </button>
+        </div>
+        <span id="password-feedback" class="password-feedback" role="status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <!-- STEP-BY-STEP EXECUTION CONTROL BAR -->
+    <section id="step-mode-panel" class="glass-card step-mode-panel hidden" aria-label="Step-by-Step DFA Execution">
+      <div class="step-panel-header">
+        <div>
+          <span class="pill pill-purple">STEP-BY-STEP MODE ACTIVE</span>
+          <span id="step-counter-label" class="step-counter">Step 0 / 0</span>
+        </div>
+        <div class="step-controls">
+          <button id="step-prev-btn" class="btn btn-sm btn-secondary" type="button" disabled>◀ Previous Step</button>
+          <button id="step-next-btn" class="btn btn-sm btn-primary" type="button" disabled>Next Step ▶</button>
+          <button id="step-play-btn" class="btn btn-sm btn-success" type="button" disabled>▶ Play All</button>
+          <button id="step-pause-btn" class="btn btn-sm btn-warning" type="button" disabled>⏸ Pause</button>
+          <button id="step-load-default-btn" class="btn btn-sm btn-ghost" type="button">Load 1-2-5-8</button>
+        </div>
+      </div>
+
+      <div id="step-explanation-box" class="step-explanation-box">
+        <div class="step-exp-meta">
+          <span class="exp-badge" id="step-exp-title">INITIAL STATE (q0)</span>
+          <span class="exp-formula" id="step-exp-formula">Waiting for input symbol from Σ = {1..9}</span>
+        </div>
+        <p id="step-exp-text" class="step-exp-text">
+          Tap dots on the phone or select a Predefined Test Case below, then use <strong>Next Step</strong> or <strong>Play All</strong> to observe each DFA transition individually.
+        </p>
+      </div>
+    </section>
+
+    <!-- MAIN 3-COLUMN DASHBOARD -->
+    <main class="dashboard-grid">
+      <!-- A. LEFT SECTION — MOBILE PHONE LOCK SIMULATOR -->
+      <section class="glass-card phone-section" aria-label="Mobile Phone Lock Simulator">
+        <div class="section-header">
+          <h2 class="section-title">1. Mobile Lock Simulator</h2>
+          <span id="phone-password-badge" class="section-tag">Password: 1 → 2 → 5 → 8</span>
+        </div>
+
+        <div class="phone-wrapper">
+          <div id="phone-frame" class="phone-frame state-locked">
+            <div class="phone-status-bar">
+              <span class="phone-time" id="phone-clock">12:00</span>
+              <div class="phone-notch"></div>
+              <div class="phone-signals">
+                <span>5G</span>
+                <span class="battery-icon">▮▮▮</span>
+              </div>
+            </div>
+
+            <div class="phone-screen">
+              <div class="lock-header">
+                <div id="lock-icon-wrap" class="lock-icon-wrap">
+                  <svg id="lock-svg" class="lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="11" width="16" height="10" rx="2" ry="2"></rect>
+                    <path id="lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                  </svg>
+                </div>
+                <p id="phone-prompt-text" class="phone-prompt">Enter Your Pattern</p>
+                <div id="phone-live-status" class="phone-status-pill status-idle">
+                  State: q0 (Ready)
+                </div>
+              </div>
+
+              <!-- 3x3 Pattern Grid + SVG Line Layer -->
+              <div id="pattern-grid-container" class="pattern-grid-container">
+                <svg id="pattern-lines-svg" class="pattern-lines-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+                <div class="pattern-grid" role="group" aria-label="3 by 3 Lock Pattern Grid">
+                  <button class="pattern-dot" data-digit="1" type="button" aria-label="Dot 1"><span>1</span></button>
+                  <button class="pattern-dot" data-digit="2" type="button" aria-label="Dot 2"><span>2</span></button>
+                  <button class="pattern-dot" data-digit="3" type="button" aria-label="Dot 3"><span>3</span></button>
+                  <button class="pattern-dot" data-digit="4" type="button" aria-label="Dot 4"><span>4</span></button>
+                  <button class="pattern-dot" data-digit="5" type="button" aria-label="Dot 5"><span>5</span></button>
+                  <button class="pattern-dot" data-digit="6" type="button" aria-label="Dot 6"><span>6</span></button>
+                  <button class="pattern-dot" data-digit="7" type="button" aria-label="Dot 7"><span>7</span></button>
+                  <button class="pattern-dot" data-digit="8" type="button" aria-label="Dot 8"><span>8</span></button>
+                  <button class="pattern-dot" data-digit="9" type="button" aria-label="Dot 9"><span>9</span></button>
+                </div>
+              </div>
+
+              <div class="pattern-display-box">
+                <span class="pattern-label">Entered Sequence:</span>
+                <div id="entered-pattern-display" class="entered-pattern-value">—</div>
+              </div>
+
+              <div id="phone-result-banner" class="phone-result-banner hidden" role="status" aria-live="polite">
+                <div id="result-title" class="result-title">ACCESS GRANTED</div>
+                <div id="result-subtitle" class="result-subtitle">PHONE UNLOCKED SUCCESSFULLY</div>
+              </div>
+
+              <div class="phone-controls">
+                <button id="phone-reset-btn" class="btn btn-secondary" type="button">Reset</button>
+                <button id="phone-submit-btn" class="btn btn-primary" type="button">Submit Pattern</button>
+              </div>
+            </div>
+
+            <div class="phone-home-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. CENTER SECTION — LIVE DFA STATE TRANSITION VISUALIZATION -->
+      <section class="glass-card dfa-viz-section" aria-label="Live DFA State Transition Visualization">
+        <div class="section-header">
+          <h2 class="section-title">2. Live DFA State Transition Diagram</h2>
+          <div class="legend-pills">
+            <span class="legend-item"><i class="dot-legend active"></i>Current</span>
+            <span class="legend-item"><i class="dot-legend visited"></i>Visited</span>
+            <span class="legend-item"><i class="dot-legend accept"></i>Accept (<span id="legend-accept-state">q4</span>)</span>
+            <span class="legend-item"><i class="dot-legend dead"></i>Dead (qd)</span>
+          </div>
+        </div>
+
+        <div id="active-transition-banner" class="active-transition-banner">
+          <span class="banner-label">Active Transition:</span>
+          <code id="active-transition-text" class="banner-formula">Initial State → q0 (Awaiting Input)</code>
+        </div>
+
+        <!-- Dynamically Generated SVG State Diagram -->
+        <div class="svg-diagram-wrapper">
+          <svg id="dfa-svg" class="dfa-svg" viewBox="0 0 760 420" role="img" aria-label="DFA State Transition Diagram">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="arrow-accept" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+              </marker>
+              <marker id="arrow-dead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+              </marker>
+            </defs>
+            <g id="dfa-dynamic-layer"></g>
+          </svg>
+        </div>
+
+        <!-- PREDEFINED TEST CASES -->
+        <div class="test-cases-block">
+          <div class="test-cases-header">
+            <h3>Predefined Test Cases</h3>
+            <span class="test-cases-hint">Auto-synced with active password — click to simulate</span>
+          </div>
+          <div class="test-cases-grid">
+            <button class="test-btn test-accept" data-sequence="1,2,5,8" data-name="Test 1" type="button">
+              <span class="test-seq">1-2-5-8</span>
+              <span class="test-badge badge-accept">ACCEPTED</span>
+            </button>
+            <button class="test-btn test-reject" data-sequence="1,2,3,8" data-name="Test 2" type="button">
+              <span class="test-seq">1-2-3-8</span>
+              <span class="test-badge badge-reject">REJECTED</span>
+            </button>
+            <button class="test-btn test-reject" data-sequence="1,5,2,8" data-name="Test 3" type="button">
+              <span class="test-seq">1-5-2-8</span>
+              <span class="test-badge badge-reject">REJECTED</span>
+            </button>
+            <button class="test-btn test-reject" data-sequence="2,5,8" data-name="Test 4" type="button">
+              <span class="test-seq">2-5-8</span>
+              <span class="test-badge badge-reject">REJECTED</span>
+            </button>
+            <button class="test-btn test-reject" data-sequence="1,2,5" data-name="Test 5" type="button">
+              <span class="test-seq">1-2-5</span>
+              <span class="test-badge badge-warn">INCOMPLETE</span>
+            </button>
+            <button class="test-btn test-reject" data-sequence="1,2,5,8,9" data-name="Test 6" type="button">
+              <span class="test-seq">1-2-5-8-9</span>
+              <span class="test-badge badge-reject">EXTRA INPUT</span>
+            </button>
+          </div>
+          <div id="test-case-verdict" class="test-case-verdict hidden"></div>
+        </div>
+      </section>
+
+      <!-- C. RIGHT SECTION — DFA EXECUTION PANEL -->
+      <section class="glass-card execution-section" aria-label="DFA Execution Panel">
+        <div class="section-header">
+          <h2 class="section-title">3. DFA Execution Panel</h2>
+          <span id="exec-status-badge" class="pill pill-neutral">Idle</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card highlight-card">
+            <span class="metric-label">Current State</span>
+            <span id="metric-current-state" class="metric-value">q0</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Input Symbol</span>
+            <span id="metric-input-symbol" class="metric-value">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Previous State</span>
+            <span id="metric-prev-state" class="metric-value">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Next State</span>
+            <span id="metric-next-state" class="metric-value">q0</span>
+          </div>
+        </div>
+
+        <div class="metric-row-full">
+          <span class="metric-label">Transition Function δ</span>
+          <code id="metric-transition-fn" class="metric-formula">—</code>
+        </div>
+
+        <div class="metric-row-split">
+          <div class="metric-card">
+            <span class="metric-label">Processing Status</span>
+            <span id="metric-status" class="metric-value-sm">Waiting for input</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Total Inputs</span>
+            <span id="metric-total-inputs" class="metric-value">0</span>
+          </div>
+        </div>
+
+        <div class="history-section">
+          <h3 class="subsection-title">Transition History</h3>
+          <div class="table-scroll">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Step</th>
+                  <th>Input</th>
+                  <th>Prev</th>
+                  <th>Next</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <tr class="empty-row">
+                  <td colspan="5">No transitions executed yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- D. BOTTOM SECTION — DFA MATHEMATICAL REPRESENTATION -->
+    <section class="glass-card math-section" aria-label="Formal Mathematical Definition of the DFA">
+      <div class="section-header">
+        <h2 class="section-title">4. Formal DFA Mathematical Representation</h2>
+        <span class="section-tag">5-Tuple Formalism</span>
+      </div>
+
+      <div class="math-grid">
+        <div class="math-definition-card">
+          <div class="tuple-banner">M = (Q, Σ, δ, q₀, F)</div>
+          <ul class="tuple-list">
+            <li><strong>Q</strong> = <span id="math-q-set">{ q0, q1, q2, q3, q4, qd }</span> <span id="math-q-count" class="tuple-note">— Finite set of 6 states</span></li>
+            <li><strong>Σ</strong> = { 1, 2, 3, 4, 5, 6, 7, 8, 9 } <span class="tuple-note">— Input alphabet (3×3 grid digits)</span></li>
+            <li><strong>q₀</strong> = Initial State <span class="tuple-note">— Locked screen awaiting first digit</span></li>
+            <li><strong>F</strong> = <span id="math-f-set">{ q4 }</span> <span class="tuple-note">— Unique accepting (final) state</span></li>
+            <li><strong>δ</strong> : Q × Σ → Q <span class="tuple-note">— Total deterministic transition function</span></li>
+          </ul>
+
+          <div class="state-notes">
+            <div class="state-note note-accept">
+              <strong>Accepting State (<span id="math-accept-name">q4</span>):</strong> Reached only via <code id="math-accept-seq">1 → 2 → 5 → 8</code>. Submitting at <span id="math-accept-name-2">q4</span> grants access. Any extra digit transitions to qd.
+            </div>
+            <div class="state-note note-dead">
+              <strong>Dead / Trap State (qd):</strong> Entered on any incorrect or unexpected symbol. Once in qd, all subsequent symbols loop back to qd, guaranteeing rejection.
+            </div>
+          </div>
+        </div>
+
+        <div class="math-table-card">
+          <h3 class="subsection-title">Transition Function Table (δ)</h3>
+          <div class="table-scroll">
+            <table class="dfa-table" id="math-transition-table">
+              <thead id="math-table-head"></thead>
+              <tbody id="math-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATIONAL INFORMATION PANEL -->
+    <section class="glass-card edu-section" aria-label="Understand the DFA">
+      <button id="edu-toggle-btn" class="edu-toggle-btn" type="button" aria-expanded="false" aria-controls="edu-content">
+        <span>📘 Understand the DFA — Concept Guide (Using This Screen Lock Model)</span>
+        <span id="edu-chevron" class="edu-chevron">▼</span>
+      </button>
+
+      <div id="edu-content" class="edu-content hidden">
+        <div class="edu-grid">
+          <article class="edu-card">
+            <h4>What is a DFA?</h4>
+            <p>A <strong>Deterministic Finite Automaton (DFA)</strong> is an abstract machine that reads an input string one symbol at a time and accepts or rejects it based on its final state.</p>
+          </article>
+          <article class="edu-card">
+            <h4>What is a State?</h4>
+            <p>A <strong>state</strong> represents how many symbols of the target password have been matched in order so far, without needing external memory.</p>
+          </article>
+          <article class="edu-card">
+            <h4>What is an Input Alphabet (Σ)?</h4>
+            <p>The <strong>input alphabet</strong> is the finite set of valid symbols: <code>Σ = {1, 2, 3, 4, 5, 6, 7, 8, 9}</code>—one for each dot on the 3×3 grid.</p>
+          </article>
+          <article class="edu-card">
+            <h4>What is a Transition (δ)?</h4>
+            <p>A <strong>transition</strong> moves the automaton from one state to another upon reading a symbol, such as <code>δ(q0, d₁) = q1</code>.</p>
+          </article>
+          <article class="edu-card">
+            <h4>What is the Initial State (q0)?</h4>
+            <p>The <strong>initial state</strong> <code>q0</code> is where the automaton always starts before any input is entered.</p>
+          </article>
+          <article class="edu-card">
+            <h4>What is the Accepting State (qₙ)?</h4>
+            <p>The <strong>accepting state</strong> (drawn with a double circle) is reached only after all <em>n</em> password digits are entered correctly.</p>
+          </article>
+          <article class="edu-card">
+            <h4>What is the Dead State (qd)?</h4>
+            <p>The <strong>dead (trap) state</strong> <code>qd</code> catches any wrong digit or extra digit after acceptance. Once inside <code>qd</code>, every input loops back to <code>qd</code>.</p>
+          </article>
+          <article class="edu-card">
+            <h4>Why is This Deterministic?</h4>
+            <p>For <strong>every</strong> state in <code>Q</code> and <strong>every</strong> digit in <code>Σ</code>, there is <strong>exactly one</strong> defined next state—no ambiguity and no ε-transitions.</p>
+          </article>
+        </div>
+        <p class="edu-disclaimer">
+          <em>Educational Note:</em> This working model implements a formal DFA password/pattern lock for Theory of Computation demonstration, supporting variable-length passwords and repeated symbols.
+        </p>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>Theory of Computation Working Model &bull; Deterministic Finite Automaton Simulation &bull; M = (Q, Σ, δ, q0, F)</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
